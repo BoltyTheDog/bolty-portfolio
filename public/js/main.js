@@ -19,10 +19,13 @@ void main(){float id=float(gl_VertexID),q=id/N;vec3 r=h3(id+1.);float k=clamp(m*
  float solid=step(.3,length(n)),face=dot(normalize(nn+1e-4),normalize(vec3(-p.xy*.18,1.)));float lit=solid>.5?.2+.8*pow(max(dot(normalize(nn+1e-4),normalize(vec3(-.45,.75,.65))),0.),.8)+.12*pow(1.-abs(face),2.):.62+.38*r.x;
  // a scan runs through the object every few seconds
  float w=fract(t*.13)*4.6-1.6,band=exp(-pow((p.y*.8+p.x*.35-w+1.)*9.,2.));
- float show=solid>.5&&face<-.02?fly:1.;if(dim>.985)show=0.;if(text>.5&&k<.0015)show=0.;float depth=clamp((p.z+1.3)/2.6,0.,1.);lit*=mix(.55,1.,depth);
+ float show=solid>.5&&face<-.02?fly:1.;if(dim>.985)show=0.;if(text>.5&&k<.0015)show=0.;float depth=clamp((p.z+1.3)/2.6,0.,1.);lit*=mix(.72,1.,depth);
  vec3 ink=mix(vec3(.93,.95,.94),vec3(.05,.06,.075),light),bg=mix(vec3(.027,.031,.039),vec3(.953,.953,.941),light);
- float f=p.x*.35+p.y*.2+nn.x*.3+t*.05;vec3 base=light>.5?mix(vec3(.20,.25,.38),vec3(.67,.73,.84),clamp(lit,0.,1.)):mix(bg,ink,clamp(lit,.1,1.));vec3 pearl=light>.5?vec3(.62,.46,.84)+vec3(.34,.16,.14)*cos(6.283*(vec3(0.,.45,.2)+f)):.62+.38*cos(6.283*(vec3(0.,.33,.62)+f));float op=step(250.5,e)*(1.-step(253.,e));
- col=e>.5&&spark<.5?(light>.5?day(e/250.)*mix(.86,1.03,lit):mix(ramp(e/250.),ink,.08)*mix(.55,1.,lit)):base;if(op>.5)col=light>.5?pearl*mix(.78,1.05,lit):pearl*1.05*mix(.5,1.1,lit);if(spark>.5)col=light>.5?vec3(.30,.12,.85):vec3(.80,.78,1.);
+ float f=p.x*.35+p.y*.2+nn.x*.3+t*.05;vec3 base=light>.5?mix(vec3(.36,.43,.60),vec3(.70,.77,.90),clamp(lit,0.,1.)):mix(bg,ink,clamp(.34+.72*lit,0.,1.));vec3 pearl=light>.5?vec3(.62,.46,.84)+vec3(.34,.16,.14)*cos(6.283*(vec3(0.,.45,.2)+f)):.62+.38*cos(6.283*(vec3(0.,.33,.62)+f));float op=step(250.5,e)*(1.-step(253.,e));
+ col=e>.5&&spark<.5?(light>.5?day(e/250.)*mix(.86,1.03,lit):mix(ramp(e/250.),ink,.2)*mix(.86,1.08,lit)):base;
+ // glass: blue where it faces the viewer, cyan towards its outline, with a slight shimmer
+ vec3 sheen=pearl;if(op>.5&&e<251.5){float g=smoothstep(.3,.85,1.-abs(face)+.08*cos(6.283*f*1.5));sheen=light>.5?mix(vec3(.13,.36,.98),vec3(.05,.76,.90),g):mix(vec3(.12,.38,1.),vec3(.25,.95,1.),g);}
+ if(op>.5)col=light>.5?sheen*mix(.78,1.05,lit):sheen*1.05*mix(.8,1.12,lit);if(spark>.5)col=light>.5?vec3(.30,.12,.85):vec3(.80,.78,1.);
  col=mix(col,light>.5?pearl:pearl*1.15,band*(light>.5?.7:.85));col=mix(col,bg,dim);al=show;
  gl_Position=vec4(c*z,(z-2.)/8.*z,z);gl_PointSize=show<.05?0.:size*zoom*(1.+band*.7-spark*.35+fly*.5)*(.8+.4*r.y)*5.2/z;if(show<.05)gl_Position=vec4(9.,9.,9.,1.);}`
 const FS=`#version 300 es
@@ -55,8 +58,9 @@ const travel=(goal,dt)=>{if(v===null||calm){v=goal;vel=0;return}
   const near=Math.round(v);if(Math.abs(goal-v)>1.7&&Math.abs(v-near)<.12){jump={a:near,b:Math.round(goal),t:0};return}
   const w=2/.40,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=v-goal,q=(vel+w*c)*dt;vel=(vel-w*q)*e;v=goal+(c+q)*e;if(Math.abs(v-goal)<.0004&&Math.abs(vel)<.002){v=goal;vel=0}}
 
-const yaw={portrait:0,radiasight:.7-Math.PI,minisight:-.8,gammadron:.3,heatseeker:-.25,radixml:.25,gammavision:-.34,website:.3,terrorsim:-.12,ground:0},pitch={portrait:0,minisight:.34,heatseeker:.44,gammadron:.33,radiasight:.3,gammavision:.2,terrorsim:.98,ground:.16},fine={portrait:.62,radiasight:1.7,minisight:.7,heatseeker:.72,gammadron:.72,radixml:.8,gammavision:.78,terrorsim:.62,ground:.8}
-let blank=false,dockN=-9,dockQ=-9,mx=0,my=0,px=9,py=9,sx=0,sy=0,last=performance.now(),slow=0;const t0=last,shown=cards.map(()=>-1);let act=-9,mode='',own=-9,lit=light.matches?1:0
+const yaw={portrait:0,radiasight:.7-Math.PI,minisight:-.8,gammadron:.3,heatseeker:-.25,radixml:.25,gammavision:-.34,website:.3,terrorsim:-.12,ground:0},pitch={portrait:0,minisight:.34,heatseeker:.44,gammadron:.33,radiasight:.3,gammavision:.2,terrorsim:.98,ground:.16},fine={portrait:.62}
+// one size of dot for every scene; the portrait has its own because it takes over from text
+const DOT=1;let blank=false,dockN=-9,dockQ=-9,mx=0,my=0,px=9,py=9,sx=0,sy=0,last=performance.now(),slow=0;const t0=last,shown=cards.map(()=>-1);let act=-9,mode='',own=-9,lit=light.matches?1:0
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;px=mx;py=-my},{passive:true})
 // pictures come when a stop is two away, a clip when it is next (or, to save data, only when it is there); phones get the small one
 let ready=false;const pic=j=>{for(const e of pics[j]||[])if(!e.dataset.on){e.dataset.on=1;e[e.tagName==='IMG'?'src':'poster']=`/projects/${e.dataset.clip}.webp`}},film=j=>{pic(j);for(const d of vids[j]||[])if(!d.src){d.preload='auto';d.src=`/projects/${d.dataset.clip}${phone||thrifty?'.s':''}.mp4`}}
@@ -90,7 +94,7 @@ const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/
   const gone=j=>j===OLD?1:j===END?.68:0,sway=calm?0:Math.sin(t*.32)*.3,yw=j=>j===0?0:order[j]==='ground'?t*.03:(yaw[order[j]]||0)+sway,turn=a===0?fly:1
   gl.uniform1f(u.text,a===0?1:0);gl.uniform1f(u.dim,1-(1-mixn(gone(a),gone(b),fly))*sm(0,.55,there));gl.uniform1f(u.born,1-there);gl.uniform1f(u.m,fly);gl.uniform1f(u.t,calm?3:t);gl.uniform1f(u.asp,W/H);gl.uniform1f(u.N,N);gl.uniform1f(u.wild,calm?0:1)
   gl.uniform2f(u.rot,mixn(yw(a),yw(b),fly)+sx*.45*turn,mixn(pitch[order[a]]??.12,pitch[order[b]]??.12,fly)+sy*.22*turn);gl.uniform2f(u.off,mixn(ox(a),ox(b),fly),mixn(oy(a),oy(b),fly));gl.uniform2f(u.ptr,px,py);gl.uniform1f(u.zoom,mixn(zo(a),zo(b),fly));gl.uniform1f(u.light,lit)
-  gl.uniform1f(u.size,cv.height/900*(small?3.6:2.75)*mixn(fine[A0]||1,fine[B0]||1,fly));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(a>0||fly>0)gl.drawArrays(gl.POINTS,0,Math.min(buf[A0].c,buf[B0].c))}
+  gl.uniform1f(u.size,cv.height/900*(small?3.6:2.75)*mixn(fine[A0]||DOT,fine[B0]||DOT,fly));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,Math.min(buf[A0].c,buf[B0].c))}
 requestAnimationFrame(frame)
 // inside the last part the links glide, everywhere else the points make the way
 $$('#idx a,.hint').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));e.preventDefault();t.scrollIntoView({behavior:mode==='ended'&&parts.includes(t)&&!calm?'smooth':'instant'})}))

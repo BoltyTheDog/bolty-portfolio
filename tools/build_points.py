@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Makes the measured point clouds: public/clouds/m400.bin, public/clouds/minisight.bin, public/clouds/scan.bin, public/clouds/quest3.bin, public/clouds/spain.bin (needs numpy, scipy, pillow).
-A point is 10 bytes: place (3 x int16, /20000), normal (3 x int8), colour (0 plain, 1-250 blue to red). The order is random, so any first part is a thinner picture of the whole."""
+"""Makes the measured point clouds: public/clouds/drone.bin, public/clouds/m400.bin, public/clouds/minisight.bin, public/clouds/scan.bin, public/clouds/quest3.bin, public/clouds/spain.bin (needs numpy, scipy, pillow).
+A point is 10 bytes: place (3 x int16, /20000), normal (3 x int8), colour (0 plain, 1-250 blue to red, 251 shimmering blue glass). The order is random, so any first part is a thinner picture of the whole."""
 import json,os,re,struct,sys,zlib,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw
@@ -69,6 +69,19 @@ def even(X,n,rng):
 def save(name,X,N,E,rng):
     o=rng.permutation(len(X)); r=np.zeros(len(X),np.dtype([('p','<i2',3),('n','i1',3),('e','u1')])); assert abs(X).max()<1.63,abs(X).max(); r['p']=(X[o]*20000).round(); r['n']=(N[o]*127).round(); r['e']=E[o]; open(f'{H}/../public/clouds/{name}.bin','wb').write(r.tobytes()); print(name,len(X),'points,',r.nbytes//1000,'kB, from',X.min(0).round(2),'to',X.max(0).round(2),flush=True)
 heat=lambda t:1+round(249*t)
+
+def drone():
+    # RadiaSight: every part of the own model, without the cage and without what stands in the file only as a pattern; mm, y up, the nose along x; here it looks away from the viewer
+    rng=np.random.default_rng(8); skip={'cage','e_motor','e_prop','usbpark','w_Module USB, parked'}; parts=[]; glass=[]
+    for f in('frame_f','parts_f'):
+        b=open(f"{WHERE['radiasight']}/{f}.glb",'rb').read(); n=struct.unpack_from('<I',b,12)[0]; j=json.loads(b[20:20+n]); B=b[28+n:]
+        def acc(i,c,t): a=j['accessors'][i]; v=j['bufferViews'][a['bufferView']]; return np.frombuffer(B,t,a['count']*(c if a['type']=='VEC3' else 1),v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,c)
+        for q in j['nodes']:
+            if q.get('name') in skip: continue
+            for p in j['meshes'][q['mesh']]['primitives']:
+                parts.append((acc(p['attributes']['POSITION'],3,'<f4').astype(float),acc(p['indices'],3,{5123:'<u2',5125:'<u4'}[j['accessors'][p['indices']]['componentType']]).astype(np.int64))); c=j['materials'][p['material']]['pbrMetallicRoughness'].get('baseColorFactor',[1]*4); glass.append(q.get('name')=='lidar' and c[2]>c[0]+.2)   # the blue glass dome of the LiDAR
+    V=np.concatenate([v for v,_ in parts]); o=np.cumsum([0]+[len(v) for v,_ in parts]); T=np.concatenate([t+k for (_,t),k in zip(parts,o)]); V=np.stack([V[:,2],V[:,1]-21.46,-V[:,0]],1)/150*1.02+[0,.1,0]
+    g=np.repeat(glass,[len(t) for _,t in parts]); X,N,E=surface([(V,T[~g],0,4000000),(V,T[g],251,150000)],rng); k,N=outside(X,N,.012); X,N,E=X[k],N[k],E[k]; i=even(X,62000,rng); save('drone',X[i],N[i],E[i],rng); print('blue',(E[i]>0).sum())
 
 def m400():
     rng=np.random.default_rng(4); V,T=glb(WHERE['m400']); V=np.stack([-V[:,1],V[:,2],-V[:,0]],1)   # x right, y up, the nose looks at the viewer; metres
@@ -143,4 +156,4 @@ def spain():
     save('spain',*(np.concatenate(q) for q in zip(*out)),rng)
 
 if __name__=='__main__':
-    for f in sys.argv[1:] or ['m400','minisight','scan','quest3','spain']: globals()[f]()
+    for f in sys.argv[1:] or ['drone','m400','minisight','scan','quest3','spain']: globals()[f]()
