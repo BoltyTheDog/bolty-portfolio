@@ -39,14 +39,24 @@ if(gl){
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr)
   u=Object.fromEntries('m t asp size N wild rot off ptr zoom light dim text born'.split(' ').map(n=>[n,gl.getUniformLocation(pr,n)]));A=Object.fromEntries(['a','b','na','nb','ea','eb'].map(n=>[n,gl.getAttribLocation(pr,n)]))
   gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)
-  w=new Worker('/js/worker.js');w.onmessage=({data:{k,pos,nor}})=>{const p=gl.createBuffer(),n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.STATIC_DRAW);buf[k]={p,n,c:pos.length/3,s:k===order[act]&&act>0?0:1}}
+  w=new Worker('/js/worker.js');w.onmessage=({data:{k,pos,nor}})=>{const p=gl.createBuffer(),n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.STATIC_DRAW);buf[k]={p,n,c:pos.length/3,s:k===order[act]&&act>0?0:1};room[k]=reach(k,pos)}
   w.postMessage({N,order:[...new Set(phone||thrifty?order.slice(0,3):order)]})
 }
 const bind=(s,p,n,e)=>{gl.bindBuffer(gl.ARRAY_BUFFER,s.p);gl.enableVertexAttribArray(A[p]);gl.vertexAttribPointer(A[p],3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,s.n);gl.enableVertexAttribArray(A[n]);gl.vertexAttribPointer(A[n],3,gl.BYTE,true,4,0);gl.enableVertexAttribArray(A[e]);gl.vertexAttribPointer(A[e],1,gl.UNSIGNED_BYTE,true,4,3)}
 
+// ---- phones: the object stands in the space between the header and its card, whatever the screen leaves of it
+// how far an object reaches up and down at zoom 1, seen the way it is shown and swaying; the outermost few points do not count
+const room={},reach=(k,pos)=>{const cx=Math.cos(pitch[k]??.12),sx=Math.sin(pitch[k]??.12),l=[];for(let i=0;i<pos.length;i+=93)for(const s of[-.3,0,.3]){const w=(yaw[k]||0)+s,x=pos[i],y=pos[i+1],z=pos[i+2],d=x*-Math.sin(w)+z*Math.cos(w);l.push((y*cx-d*sx)*3.1/(5.2-(y*sx+d*cx)*.5))}l.sort((a,b)=>a-b);return[l[l.length*.004|0],l[l.length*.996|0]]}
+let small=false,wide=false,fitW=0,fitH=0,free=[];const TOP=60
+const fit=()=>{const el=$('#face');small=W<=900;wide=small&&W>=H*1.2;if(!small){if(fitW){el.style.removeProperty('--w');el.style.removeProperty('top');cards.flat().forEach(e=>e.style.removeProperty('--f'))}fitW=0;return}
+  // the smallest height seen so far sets the sizes, so that nothing grows and shrinks with the browser's bar; it only moves
+  const anew=W!==fitW||H<fitH;if(anew){fitW=W;fitH=H}
+  free=cards.slice(0,OLD+1).map((c,j)=>{const e=c.at(-1);if(anew&&(wide||j<OLD))for(let f=1;f>.4;f-=.05){c.forEach(q=>q.style.setProperty('--f',f.toFixed(2)));if(wide?Math.max(...c.map(q=>q.offsetHeight))<=H-(j?104:68):f<.6||e.offsetTop>=TOP+H*(j?.27:.33))break}return wide?H-TOP-56:e.offsetTop-TOP-(j?14:16)})
+  const h=Math.max(40,free[0]);el.style.setProperty('--w',Math.min(W*(wide?.35:.56),Math.max(40,h-(H-fitH))/1.2032)+'px');el.style.top=TOP+h/2+'px'}
+
 // ---- sizes, read once and again only when the window changes
 const end=$('#end');let maskY=-1,endY,W,H,at,tops,face0,res=Math.min(devicePixelRatio||1,1.5)
-const place=()=>{W=innerWidth;H=innerHeight;at=$$('.stop').map(e=>e.getBoundingClientRect().top+scrollY);at.push(at.at(-1)+H*.95);endY=end.getBoundingClientRect().top+scrollY;const r=$('#face').getBoundingClientRect();face0={zo:r.width/(2.35*3.1/5.2*H/2),ox:(r.left+r.width/2)/W*2-1,oy:1-(r.top+r.height/2)/H*2};tops=parts.map(e=>e.getBoundingClientRect().top+scrollY);FACE.place();end.style.setProperty('--h',H+'px');maskY=-1;size()}
+const place=()=>{W=innerWidth;H=innerHeight;fit();at=$$('.stop').map(e=>e.getBoundingClientRect().top+scrollY);at.push(at.at(-1)+H*.95);endY=end.getBoundingClientRect().top+scrollY;const r=$('#face').getBoundingClientRect();face0={zo:r.width/(2.35*3.1/5.2*H/2),ox:(r.left+r.width/2)/W*2-1,oy:1-(r.top+r.height/2)/H*2};tops=parts.map(e=>e.getBoundingClientRect().top+scrollY);FACE.place();end.style.setProperty('--h',H+'px');maskY=-1;size()}
 const size=()=>{cv.width=Math.round(W*res);cv.height=Math.round(H*res);gl?.viewport(0,0,cv.width,cv.height)}
 document.fonts.ready.then(place);place();new ResizeObserver(()=>{if(innerWidth!==W||innerHeight!==H||Math.abs(end.getBoundingClientRect().top+scrollY-endY)>1)place()}).observe(document.body);addEventListener('resize',place)
 
@@ -90,7 +100,7 @@ const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/
   const ra=buf[order[a]]?buf[order[a]].s=Math.min(1,buf[order[a]].s+dt/1.2):0,rb=buf[order[b]]?order[b]===order[a]?ra:buf[order[b]].s=Math.min(1,buf[order[b]].s+dt/1.2):0
   const A0=buf[order[a]]?order[a]:order[b],B0=buf[order[b]]?order[b]:order[a];if(!buf[A0]||!buf[B0]){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
   const there=mixn(ra,rb,fly);bind(buf[A0],'a','na','ea');bind(buf[B0],'b','nb','eb');sx+=(mx-sx)*Math.min(1,dt*4);sy+=(my-sy)*Math.min(1,dt*4)
-  const small=W<900,ox=j=>j===0?face0.ox:small||j>=OLD?0:(j-1)%2?-.54:.54,oy=j=>j===0?face0.oy:j>=OLD?-.62:small?.5:0,zo=j=>j===0?face0.zo:j>=OLD?1.5:small?Math.min(.62,W/H*1.05)*.94:Math.min(.98,W/H*.62)
+  const box=j=>{const r=room[order[j]]||[-.6,.6],h=Math.max(40,free[j]),z=Math.min(wide?.98:Math.min(.62,W/H*1.05)*.94,Math.max(40,h-(H-fitH))/H*1.8/(r[1]-r[0]));return[z,1-(TOP+h/2)/H*2-z*(r[0]+r[1])/2]},ox=j=>j===0?face0.ox:j>=OLD||small&&!wide?0:(j-1)%2?-.54:.54,oy=j=>j===0?face0.oy:j>=OLD?-.62:small?box(j)[1]:0,zo=j=>j===0?face0.zo:j>=OLD?1.5:small?box(j)[0]:Math.min(.98,W/H*.62)
   const gone=j=>j===OLD?1:j===END?.68:0,sway=calm?0:Math.sin(t*.32)*.3,yw=j=>j===0?0:order[j]==='ground'?t*.03:(yaw[order[j]]||0)+sway,turn=a===0?fly:1
   gl.uniform1f(u.text,a===0?1:0);gl.uniform1f(u.dim,1-(1-mixn(gone(a),gone(b),fly))*sm(0,.55,there));gl.uniform1f(u.born,1-there);gl.uniform1f(u.m,fly);gl.uniform1f(u.t,calm?3:t);gl.uniform1f(u.asp,W/H);gl.uniform1f(u.N,N);gl.uniform1f(u.wild,calm?0:1)
   gl.uniform2f(u.rot,mixn(yw(a),yw(b),fly)+sx*.45*turn,mixn(pitch[order[a]]??.12,pitch[order[b]]??.12,fly)+sy*.22*turn);gl.uniform2f(u.off,mixn(ox(a),ox(b),fly),mixn(oy(a),oy(b),fly));gl.uniform2f(u.ptr,px,py);gl.uniform1f(u.zoom,mixn(zo(a),zo(b),fly));gl.uniform1f(u.light,lit)
@@ -99,7 +109,8 @@ requestAnimationFrame(frame)
 // inside the last part the links glide, everywhere else the points make the way
 $$('#idx a,.hint').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));e.preventDefault();t.scrollIntoView({behavior:mode==='ended'&&parts.includes(t)&&!calm?'smooth':'instant'})}))
 
-// ---- fingers: one swipe is one stop, however hard it is. The page follows the finger, but never past the neighbour, and there is no momentum to carry it on
+// ---- one gesture is one stop, for fingers, trackpad, wheel and keys alike
+// fingers: one swipe is one stop, however hard it is. The page follows the finger, but never past the neighbour, and there is no momentum to carry it on
 // the last part is long and scrolls as usual; its own momentum ends at its top, from there the next swipe leads back to the projects
 {const root=document.documentElement,foot=()=>Math.max(at[OLD]+H*.72,tops[0]-120),spot=j=>j>=END?foot():at[j],go=y=>scrollTo({top:y,behavior:'instant'});let s=null,low=false,free=0
   const unlock=()=>{clearTimeout(free);root.style.overflow=''}
@@ -114,4 +125,18 @@ $$('#idx a,.hint').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttr
     go(Math.max(spot(Math.max(0,s.j-1)),Math.min(spot(Math.min(END,s.j+1)),spot(s.j)+d)))},{passive:false})
   const lift=e=>{if(!s?.on){s=null;return}const v=e.timeStamp-s.t>90?0:s.v,side=Math.sign(s.d),back=v*side<-.25,far=Math.abs(s.d)>H*.16||Math.abs(s.d)>18&&v*side>.2;go(spot(e.type==='touchend'&&far&&!back?Math.max(0,Math.min(END,s.j+side)):s.j));s=null}
   addEventListener('touchend',lift);addEventListener('touchcancel',lift);addEventListener('click',()=>{low=false},true)
-  addEventListener('scroll',()=>{if(low&&scrollY<foot()-2){root.style.overflow='hidden';go(foot());clearTimeout(free);free=setTimeout(unlock,150)}},{passive:true})}
+  addEventListener('scroll',()=>{if(low&&scrollY<foot()-2){root.style.overflow='hidden';go(foot());clearTimeout(free);free=setTimeout(unlock,150)}},{passive:true})
+  // wheel and trackpad: the first push goes one stop on, all that follows belongs to the same push (a trackpad runs on for a second or more) until it pauses, turns round or clearly picks up speed again
+  const here=()=>{const y=scrollY;if(y>=foot()-2)return END;let j=0;for(let i=1;i<=END;i++)if(Math.abs(spot(i)-y)<Math.abs(spot(j)-y))j=i;return j}
+  let last=-1e9,since=-1e9,sum=0,dir=0,level=0,used=false,reads=false
+  const step=d=>go(spot(Math.max(0,Math.min(END,here()+d))))
+  addEventListener('wheel',e=>{if(e.ctrlKey||visualViewport?.scale>1.01||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return
+    const d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?H:1),n=Math.abs(d),s=Math.sign(d),t=e.timeStamp
+    if(t-last>180||s!==dir||used&&t-since>350&&n>level*1.7+12){used=reads=false;sum=0;level=n;since=t}
+    last=t;dir=s;level=Math.max(n,level*.86)
+    // the last part is read like any page; upwards it ends at its top
+    if(!used&&here()===END&&(s>0||scrollY>foot()+2)){reads=true;if(s<0&&scrollY+d<foot()){if(e.cancelable)e.preventDefault();go(foot());used=true}return}
+    if(e.cancelable)e.preventDefault();if(used)return;sum+=n;if(sum>=16){used=true;since=t;step(s)}},{passive:false})
+  addEventListener('scroll',()=>{if(reads&&dir<0&&scrollY<foot()-1){used=true;reads=false;go(foot())}},{passive:true})
+  addEventListener('keydown',e=>{const s=e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '&&!e.shiftKey?1:e.key==='ArrowUp'||e.key==='PageUp'||e.key===' '?-1:0
+    if(!s||e.ctrlKey||e.altKey||e.metaKey||e.key===' '&&e.target.closest?.('a,button'))return;const j=here();if(j===END&&(s>0||scrollY>foot()+2))return;e.preventDefault();if(!e.repeat)step(s)})}
