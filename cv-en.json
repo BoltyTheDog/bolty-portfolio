@@ -1,12 +1,12 @@
 {
   "basics": {
     "name": "David García Cirauqui",
-    "label": "Very diversified engineer student.",
+    "label": "Very diversified Aerospace and Telecommunications Engineering student.",
     "image": "/profile.png",
     "email": "boltythedoge@gmail.com",
     "phone": "000000000",
     "url": "https://bolty.website/en",
-    "summary": "'Fullstack engineer' uncapable of focusing on one single thing, i can't help it but explore all of the current posibiltiies and technologies.",
+    "summary": "'Fullstack engineer' incapable of focusing on **one single thing**, i can't help it but **explore all** of the current possibilities and technologies.",
     "location": {
       "address": "",
       "postalCode": "",
@@ -48,12 +48,21 @@
       "highlights": ["Virtual Reality", "Automatization", "Full Stack Development", "CAD"]
     },
     {
+      "name": "Fireworks",
+      "position": "Seller",
+      "url": "",
+      "startDate": "2024",
+      "endDate": "",
+      "summary": "Selling fireworks for the San Juan festivities.",
+      "highlights": []
+    },
+    {
       "name": "UPC Space Program",
       "position": "Software/Mechanical Engineer",
       "url": "https://www.upcprogram.space/",
       "startDate": "2024-02",
       "endDate": "2025-02",
-      "summary": "Reinventering the gripper system for the robotic arm of the Martian rover that competes year after year in the European Rover Challenge.",
+      "summary": "Reinventing the gripper system for the robotic arm of the Martian rover that competes year after year in the European Rover Challenge.",
       "highlights": ["Solidworks", "Arduino", "ROS", "Compliant Mechanisms"]
     }
   ],
@@ -72,7 +81,7 @@
     {
       "institution": "UPC",
       "url": "https://eetac.upc.edu/ca",
-      "area": "Aerospace Engineering - Telecomunications Engineering EETAC",
+      "area": "Aerospace Engineering - Telecommunications Engineering EETAC",
       "studyType": "Double University Degree",
       "startDate": "2023-07-01",
       "endDate": "202X-XX-XX",
@@ -167,6 +176,11 @@
       "keywords": ["Backend", "Systems Programming", "Performance"]
     },
     {
+      "name": "AI",
+      "level": "Intermediate",
+      "keywords": ["Machine Learning", "AI Agents", "Automation"]
+    },
+    {
       "name": "SolidWorks",
       "level": "Advanced",
       "keywords": ["CAD", "3D Modeling", "Engineering Design"]
@@ -213,12 +227,23 @@
       "name": "RadiaSight (WIP)",
       "startDate": "2026-02-01",
       "endDate": "",
-      "description": "Biggest take on yet, live LiDAR small form-factor radiation detection drone",
+      "description": "Small form-factor radiation detection drone with live LiDAR.",
       "highlights": ["Jetson Nano", "ROS2","LiDAR"],
-      "thumbnail": "/project-thumbnails/radiasight_wip.gif",
+      "thumbnail": "/projects/radiasight.mp4",
       "urls": {
         "website": "https://www.youtube.com/watch?v=JK7FPqJRnUM&list=PLLIsosutcpWc&index=3",
-        "gitHub": "https://github.com/BoltyTheDog"
+        "gitHub": "https://github.com/RadiaSight"
+      }
+    },
+    {
+      "name": "MiniSight",
+      "startDate": "2026-09-01",
+      "endDate": "",
+      "description": "Survey payload for third-party drones, with live georeferenced 3D mapping.",
+      "highlights": ["Jetson Nano", "ROS2", "LiDAR", "RTK", "5G", "Low cost (<1.5k €)"],
+      "thumbnail": "/projects/minisight.mp4",
+      "urls": {
+        "gitHub": "https://github.com/RadiaSight"
       }
     },
     {
@@ -227,7 +252,7 @@
       "endDate": "",
       "description": "Leading a gamma mapping drone project from the RIMASpec research group.",
       "highlights": ["Gamma", "Drones", "Embedded", "Raspberry Pi"],
-      "thumbnail": "/project-thumbnails/gammadron_gif.gif",
+      "thumbnail": "/projects/gammadron.mp4",
       "urls": {
         "website": "https://www.youtube.com/watch?v=pSe6Y0viK_E&t=1s"
       }
@@ -238,7 +263,7 @@
       "endDate": "",
       "description": "Autonomous/Augmented Reality drone system for Gamma radiation source detection and localization.",
       "highlights": ["Kotlin", "Android Studio", "Raspberry Pi","Go"],
-      "thumbnail": "/project-thumbnails/heatseeker_wip.gif",
+      "thumbnail": "/projects/heatseeker.mp4",
       "urls": {
         "website": "",
         "gitHub": "https://github.com/BoltyTheDog"
@@ -250,7 +275,7 @@
       "endDate": "",
       "description": "XML node-based editing application to generate models for each use case.",
       "highlights": ["Vite", "Go", "Python"],
-      "thumbnail": "/project-thumbnails/radixml_gif.gif",
+      "thumbnail": "/projects/radixml.mp4",
       "urls": {
         "website": "",
         "gitHub": "https://github.com/BoltyTheDog"
@@ -262,7 +287,7 @@
       "endDate": "",
       "description": "VR application for visualizing radiation data in an immersive environment.",
       "highlights": ["C#", "MetaXR", "Unity"],
-      "thumbnail": "/project-thumbnails/gammavision.gif",
+      "thumbnail": "/projects/gammavision.mp4",
       "urls": {
         "website": "https://www.youtube.com/watch?v=03oUUwUHBF8&list=PLbkmSJxNneSdxN6oLJbWGMn3Cjhp62pPB&index=9",
         "gitHub": "https://github.com/BoltyTheDog"
@@ -273,8 +298,8 @@
       "startDate": "2025-06-15",
       "endDate": "",
       "description": "Personal website with basic information about me and my work. A bit of everything from many fields.",
-      "highlights": ["Vite", "Three.js", "Astro"],
-      "thumbnail": "/project-thumbnails/website.png",
+      "highlights": ["JavaScript", "WebGL", "Point clouds"],
+      "thumbnail": "/projects/website.png",
       "urls": {
         "website": "https://bolty.website/en",
         "gitHub": "https://github.com/BoltyTheDog/bolty-portfolio"
@@ -286,7 +311,7 @@
       "endDate": "2025-01-15",
       "description": "3D ArcGIS plane simulation tool for designing flight plans with geo data.",
       "highlights": ["C#", "WinForms", "ArcGIS"],
-      "thumbnail": "/project-thumbnails/terrorsim_gif.gif",
+      "thumbnail": "/projects/terrorsim.mp4",
       "urls": {
         "website": "https://github.com/Info1-DanielBryanArnauDavid/ArcGIS_TerrorSim/tree/Final",
         "gitHub": "https://github.com/Info1-DanielBryanArnauDavid/ArcGIS_TerrorSim/tree/Final"
@@ -298,7 +323,7 @@
       "endDate": "2022-12-18",
       "description": "Affordable 3D printed prosthetic hand with intuitive myoelectric control.",
       "highlights": ["Arduino", "3D Printing", "Electronics"],
-      "thumbnail": "/project-thumbnails/darwin_gif.gif",
+      "thumbnail": "/projects/darwin.mp4",
       "urls": {
         "website": "https://drive.google.com/file/d/1Vxdkg0_rJ7waIhSqzCT6aGuWCR8Xoj6n/view?usp=sharing",
         "gitHub": "https://drive.google.com/file/d/1Vxdkg0_rJ7waIhSqzCT6aGuWCR8Xoj6n/view?usp=sharing"
@@ -309,8 +334,8 @@
       "startDate": "2020-04-23",
       "endDate": "2021-02-13",
       "description": "Vacuum Tube Tesla coil made from Soviet-era radio towers Vacuum Tubes.",
-      "highlights": ["HV", "3D Printing", "Electrogamenetics"],
-      "thumbnail": "/project-thumbnails/vttc_gif.gif",
+      "highlights": ["HV", "3D Printing", "Electromagnetics"],
+      "thumbnail": "/projects/vttc.mp4",
       "urls": {
         "website": "https://docs.google.com/document/d/1Y9gvmuNgSDwsNyoKu4cJqZZVvGt3g2J6JjmiNanu8es/edit?usp=sharing",
         "gitHub": "https://docs.google.com/document/d/1Y9gvmuNgSDwsNyoKu4cJqZZVvGt3g2J6JjmiNanu8es/edit?usp=sharing"

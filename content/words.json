@@ -1,0 +1,30 @@
+{
+  "en": {
+    "hint": "Scroll down to see my projects ;)",
+    "thanks": "Matrice 400 points made from <a href='https://enterprise.dji.com/matrice-400/downloads' target='_blank' rel='noopener'>DJI's own 3D model</a>. Quest 3 points made from a <a href='https://www.printables.com/model/868010-oculusmeta-quest-3-3d-scanmodel' target='_blank' rel='noopener'>3D scan by Krazy_Kid59</a>, <a href='https://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'>CC BY-SA 4.0</a>. Waypoints: AIP España, ENAIRE. Heights: Terrain Tiles, Mapzen. Borders: Natural Earth. Everything else is custom made.",
+    "about": "about",
+    "theme": "light or dark",
+    "now": "now",
+    "video": "video",
+    "code": "code",
+    "document": "document",
+    "email": "email",
+    "work": "work",
+    "skills": "skills",
+    "education": "education"
+  },
+  "es": {
+    "hint": "Baja para ver mis proyectos ;)",
+    "thanks": "Puntos del Matrice 400 a partir del <a href='https://enterprise.dji.com/matrice-400/downloads' target='_blank' rel='noopener'>modelo 3D oficial de DJI</a>. Puntos de las Quest 3 a partir de un <a href='https://www.printables.com/model/868010-oculusmeta-quest-3-3d-scanmodel' target='_blank' rel='noopener'>escaneo 3D de Krazy_Kid59</a>, <a href='https://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'>CC BY-SA 4.0</a>. Waypoints: AIP España, ENAIRE. Alturas: Terrain Tiles, Mapzen. Fronteras: Natural Earth. Todo lo demás es custom.",
+    "about": "sobre mí",
+    "theme": "claro u oscuro",
+    "now": "ahora",
+    "video": "vídeo",
+    "code": "código",
+    "document": "documento",
+    "email": "email",
+    "work": "experiencia",
+    "skills": "habilidades",
+    "education": "estudios"
+  }
+}

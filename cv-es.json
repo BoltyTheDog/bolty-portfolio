@@ -1,12 +1,12 @@
 {
   "basics": {
     "name": "David García Cirauqui",
-    "label": "Estuidiante de ingeniería muy diversificado.",
+    "label": "Estudiante de Ingeniería Aeroespacial y Telecomunicaciones muy diversificado.",
     "image": "/profile.png",
     "email": "boltythedoge@gmail.com",
     "phone": "000000000",
     "url": "https://bolty.website/es",
-    "summary": "'Ingeniero fullstack' incapaz de centrarse en una sola cosa, no puedo evitar explorar todas las posibilidades y tecnologías actuales.",
+    "summary": "'Ingeniero fullstack' incapaz de centrarse en **una sola cosa**, no puedo evitar **explorar todas** las posibilidades y tecnologías actuales.",
     "location": {
       "address": "",
       "postalCode": "",
@@ -46,6 +46,15 @@
       "endDate": "",
       "summary": "Desarrollando y actualizando nuevos sistemas diseñados para la adquisición y procesamiento de datos de Detectores de Radiación, mediante Drones, Wearables y visualizados por Realidad Aumentada y métodos ortodoxos.",
       "highlights": ["Realidad Virtual", "Automatización", "Desarrollo Full Stack", "CAD"]
+    },
+    {
+      "name": "Pirotecnia",
+      "position": "Vendedor",
+      "url": "",
+      "startDate": "2024",
+      "endDate": "",
+      "summary": "Vendedor de pirotecnia en San Juanes.",
+      "highlights": []
     },
     {
       "name": "UPC Space Program",
@@ -167,6 +176,11 @@
       "keywords": ["Backend", "Programación de Sistemas", "Rendimiento"]
     },
     {
+      "name": "IA",
+      "level": "Intermedio",
+      "keywords": ["Aprendizaje Automático", "Agentes de IA", "Automatización"]
+    },
+    {
       "name": "SolidWorks",
       "level": "Avanzado",
       "keywords": ["CAD", "Modelado 3D", "Diseño de Ingeniería"]
@@ -213,12 +227,23 @@
       "name": "RadiaSight (WIP)",
       "startDate": "2026-02-01",
       "endDate": "",
-      "description": "El mayor proyecto hasta ahora, dron de radiación de pequeño formato con LiDAR y radiación en vivo",
+      "description": "Dron de pequeño formato con LiDAR y radiación en vivo.",
       "highlights": ["Jetson Nano", "ROS2","LiDAR"],
-      "thumbnail": "/project-thumbnails/radiasight_wip.gif",
+      "thumbnail": "/projects/radiasight.mp4",
       "urls": {
         "website": "https://www.youtube.com/watch?v=JK7FPqJRnUM&list=PLLIsosutcpWc&index=3",
-        "gitHub": "https://github.com/BoltyTheDog"
+        "gitHub": "https://github.com/RadiaSight"
+      }
+    },
+    {
+      "name": "MiniSight",
+      "startDate": "2026-09-01",
+      "endDate": "",
+      "description": "Carga útil para drones de terceros, con mapeo 3D georreferenciado en vivo.",
+      "highlights": ["Jetson Nano", "ROS2", "LiDAR", "RTK", "5G", "Bajo coste (<1,5k €)"],
+      "thumbnail": "/projects/minisight.mp4",
+      "urls": {
+        "gitHub": "https://github.com/RadiaSight"
       }
     },
     {
@@ -227,7 +252,7 @@
       "endDate": "",
       "description": "Lidero un proyecto de drones para radiación gamma del grupo de investigación RIMASpec.",
       "highlights": ["Gamma", "Drones", "Embedded", "Raspberry Pi"],
-      "thumbnail": "/project-thumbnails/gammadron_gif.gif",
+      "thumbnail": "/projects/gammadron.mp4",
       "urls": {
         "website": "https://www.youtube.com/watch?v=pSe6Y0viK_E&t=1s"
       }
@@ -238,7 +263,7 @@
       "endDate": "",
       "description": "Sistema de dron autónomo/realidad aumentada para detección y localización de fuentes de radiación gamma.",
       "highlights": ["Kotlin", "Android Studio", "Raspberry Pi","Go"],
-      "thumbnail": "/project-thumbnails/heatseeker_wip.gif",
+      "thumbnail": "/projects/heatseeker.mp4",
       "urls": {
         "website": "",
         "gitHub": "https://github.com/BoltyTheDog"
@@ -250,7 +275,7 @@
       "endDate": "",
       "description": "Aplicación de edición de XMLs basada en nodos para generar modelos para cada caso de uso.",
       "highlights": ["Vite", "Go", "Python"],
-      "thumbnail": "/project-thumbnails/radixml_gif.gif",
+      "thumbnail": "/projects/radixml.mp4",
       "urls": {
         "website": "",
         "gitHub": "https://github.com/BoltyTheDog"
@@ -263,7 +288,7 @@
       "endDate": "",
       "description": "Aplicación de VR para visualizar datos de detectores de radiación en un entorno 3D inmersivo.",
       "highlights": ["C#", "MetaXR", "Unity"],
-      "thumbnail": "/project-thumbnails/gammavision.gif",
+      "thumbnail": "/projects/gammavision.mp4",
       "urls": {
         "website": "https://www.youtube.com/watch?v=03oUUwUHBF8&list=PLbkmSJxNneSdxN6oLJbWGMn3Cjhp62pPB&index=9",
         "gitHub": "https://github.com/BoltyTheDog"
@@ -275,8 +300,8 @@
       "startDate": "2025-06-15",
       "endDate": "",
       "description": "Sitio web básico con información sobre mí y mi trabajo. Un poco de todo de muchos campos.",
-      "highlights": ["Vite", "Three.js", "Astro"],
-      "thumbnail": "/project-thumbnails/website.png",
+      "highlights": ["JavaScript", "WebGL", "Nubes de puntos"],
+      "thumbnail": "/projects/website.png",
       "urls": {
         "website": "https://bolty.website/en",
         "gitHub": "https://github.com/BoltyTheDog/bolty-portfolio"
@@ -288,7 +313,7 @@
       "endDate": "2025-01-15",
       "description": "Herramienta de simulación 3D de aviones con ArcGIS para diseñar planes de vuelo con datos geográficos.",
       "highlights": ["C#", "WinForms", "ArcGIS"],
-      "thumbnail": "/project-thumbnails/terrorsim_gif.gif",
+      "thumbnail": "/projects/terrorsim.mp4",
       "urls": {
         "website": "https://github.com/Info1-DanielBryanArnauDavid/ArcGIS_TerrorSim/tree/Final",
         "gitHub": "https://github.com/Info1-DanielBryanArnauDavid/ArcGIS_TerrorSim/tree/Final"
@@ -300,7 +325,7 @@
       "endDate": "2022-12-18",
       "description": "Mano protésica asequible impresa en 3D con control mioeléctrico intuitivo.",
       "highlights": ["Arduino", "3D Printing", "Electronics"],
-      "thumbnail": "/project-thumbnails/darwin_gif.gif",
+      "thumbnail": "/projects/darwin.mp4",
       "urls": {
         "website": "https://drive.google.com/file/d/1Vxdkg0_rJ7waIhSqzCT6aGuWCR8Xoj6n/view?usp=sharing",
         "gitHub": "https://drive.google.com/file/d/1Vxdkg0_rJ7waIhSqzCT6aGuWCR8Xoj6n/view?usp=sharing"
@@ -311,8 +336,8 @@
       "startDate": "2020-04-23",
       "endDate": "2021-02-13",
       "description": "Bobina Tesla de Tubos de Vacío extraídos de torres de radio soviéticas.",
-      "highlights": ["HV", "3D Printing", "Electrogamenetics"],
-      "thumbnail": "/project-thumbnails/vttc_gif.gif",
+      "highlights": ["HV", "3D Printing", "Electromagnetismo"],
+      "thumbnail": "/projects/vttc.mp4",
       "urls": {
         "website": "https://docs.google.com/document/d/1Y9gvmuNgSDwsNyoKu4cJqZZVvGt3g2J6JjmiNanu8es/edit?usp=sharing",
         "gitHub": "https://docs.google.com/document/d/1Y9gvmuNgSDwsNyoKu4cJqZZVvGt3g2J6JjmiNanu8es/edit?usp=sharing"

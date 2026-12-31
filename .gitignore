@@ -1,8 +1,5 @@
 # build output
 dist/
-# generated types
-.astro/
-
 # dependencies
 node_modules/
 
@@ -22,3 +19,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# originals the tools read, and the recording of another app
+tools/sources/*
+!tools/sources/README.md
+tools/record_radixml/
+__pycache__/

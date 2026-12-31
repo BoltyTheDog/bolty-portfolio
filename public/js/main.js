@@ -1,0 +1,88 @@
+// The page: scrolling only says where to go, a spring takes the picture there. That keeps every movement even, however coarse the wheel is.
+// one stop each, the two oldest projects share the last one and have no points
+const solo=P.slice(0,-2),OLD=solo.length+1,END=OLD+1,stops=[...solo,P.at(-2)].map(p=>$('#'+p.id)),cards=[[$('.intro')],...stops.map(e=>$$('.card',e))],vids=[[],...stops.map(e=>$$('video',e))],marks=$$('#idx .pr a'),mine=$$('#idx .me a'),parts=['work','skills','education'].map(i=>$('#'+i))
+const order=['portrait',...solo.map(p=>p.id),'ground','ground']
+const cv=$('#gl'),gl=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'}),phone=innerWidth<900,N=phone?34000:84000
+const VS=`#version 300 es
+precision highp float;in vec3 a,b;in vec4 na,nb;in float ea,eb;uniform float m,t,asp,size,N,wild;uniform vec2 rot,off,ptr;uniform float zoom,light,dim,text,born;out vec3 col;out float al;
+vec3 ramp(float x){return clamp(vec3(smoothstep(.45,.72,x)-.12*smoothstep(.9,1.,x),smoothstep(.02,.4,x)-smoothstep(.72,1.,x)*.85,1.-smoothstep(.3,.55,x)),0.,1.);}
+vec3 h3(float n){return fract(sin(n*vec3(12.9898,78.233,37.719))*43758.5453);}
+void main(){float id=float(gl_VertexID),q=id/N;vec3 r=h3(id+1.);float k=clamp(m*1.75-q*.6-r.x*.15,0.,1.);k=k*k*(3.-2.*k);float fly=max(sin(k*3.14159),smoothstep(0.,1.,clamp(born*1.6-q*.5-r.y*.1,0.,1.)));
+ vec3 p=mix(a,b,k),n=mix(na.xyz,nb.xyz,k);float e=k<.5?ea*255.:eb*255.;
+ vec3 s=vec3(sin(p.y*3.1+t*.7+r.x*6.),cos(p.z*2.7+t*.6+r.y*6.),sin(p.x*3.3-t*.8+r.z*6.));p+=fly*(s*.42*wild+(r-.5)*.75*wild+vec3(sin(q*9.),.15,cos(q*9.))*.35*wild);
+ float spark=step(253.,e)*(1.-fly);if(spark>.5){float f=floor(t*16.);p+=(h3(floor(p.y*9.)+f*7.3)-.5)*.055;}
+ float cy=cos(rot.x),sy=sin(rot.x),cx=cos(rot.y),sx=sin(rot.y);mat3 R=mat3(1,0,0,0,cx,sx,0,-sx,cx)*mat3(cy,0,-sy,0,1,0,sy,0,cy);p=R*p;vec3 nn=R*n;
+ float z=5.2-p.z*zoom,F=3.1;vec2 c=vec2(p.x/asp,p.y)*zoom*F/z+off;
+ vec2 d=(c-ptr)*vec2(asp,1.);float L=length(d);c+=d/max(L,.001)/vec2(asp,1.)*.035*exp(-L*L*38.);
+ float solid=step(.3,length(n)),face=dot(normalize(nn+1e-4),normalize(vec3(-p.xy*.18,1.)));float lit=solid>.5?.2+.8*pow(max(dot(normalize(nn+1e-4),normalize(vec3(-.45,.75,.65))),0.),.8)+.12*pow(1.-abs(face),2.):.62+.38*r.x;
+ // a scan runs through the object every few seconds
+ float w=fract(t*.13)*4.6-1.6,band=exp(-pow((p.y*.8+p.x*.35-w+1.)*9.,2.));
+ float show=solid>.5&&face<-.02?fly:1.;if(dim>.985)show=0.;if(text>.5&&k<.0015)show=0.;float depth=clamp((p.z+1.3)/2.6,0.,1.);lit*=mix(.55,1.,depth);
+ vec3 ink=mix(vec3(.93,.95,.94),vec3(.05,.06,.075),light),bg=mix(vec3(.027,.031,.039),vec3(.953,.953,.941),light);
+ vec3 base=mix(bg,ink,light>.5?clamp(1.12-lit*.62,.3,1.):clamp(lit,.1,1.));vec3 pearl=.62+.38*cos(6.283*(vec3(0.,.33,.62)+p.x*.35+p.y*.2+nn.x*.3+t*.05));float op=step(250.5,e)*(1.-step(253.,e));
+ col=e>.5&&spark<.5?mix(ramp(e/250.),ink,.08)*(light>.5?.82:1.)*mix(.55,1.,lit):base;if(op>.5)col=(light>.5?pearl*.66:pearl*1.05)*mix(.5,1.1,lit);if(spark>.5)col=light>.5?vec3(.30,.12,.85):vec3(.80,.78,1.);
+ col=mix(col,light>.5?pearl*.72:pearl*1.15,band*.85);col=mix(col,bg,dim);al=show;
+ gl_Position=vec4(c*z,(z-2.)/8.*z,z);gl_PointSize=show<.05?0.:size*zoom*(1.+band*.7-spark*.35+fly*.5)*(.8+.4*r.y)*5.2/z;if(show<.05)gl_Position=vec4(9.,9.,9.,1.);}`
+const FS=`#version 300 es
+precision mediump float;in vec3 col;in float al;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;if(dot(p,p)>1.)discard;o=vec4(col,1.);}`
+const mixn=(a,b,k)=>a+(b-a)*k,sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
+
+// ---- the points, made by a worker so that the page never stands still
+const buf={};let u,A,w=null,asked=''
+if(gl){
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},pr=gl.createProgram()
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr)
+  u=Object.fromEntries('m t asp size N wild rot off ptr zoom light dim text born'.split(' ').map(n=>[n,gl.getUniformLocation(pr,n)]));A=Object.fromEntries(['a','b','na','nb','ea','eb'].map(n=>[n,gl.getAttribLocation(pr,n)]))
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)
+  w=new Worker('/js/worker.js');w.onmessage=({data:{k,pos,nor}})=>{const p=gl.createBuffer(),n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.STATIC_DRAW);buf[k]={p,n,c:pos.length/3,s:k===order[act]&&act>0?0:1}}
+  w.postMessage({N,order:[...new Set(order)]})
+}
+const bind=(s,p,n,e)=>{gl.bindBuffer(gl.ARRAY_BUFFER,s.p);gl.enableVertexAttribArray(A[p]);gl.vertexAttribPointer(A[p],3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,s.n);gl.enableVertexAttribArray(A[n]);gl.vertexAttribPointer(A[n],3,gl.BYTE,true,4,0);gl.enableVertexAttribArray(A[e]);gl.vertexAttribPointer(A[e],1,gl.UNSIGNED_BYTE,true,4,3)}
+
+// ---- sizes, read once and again only when the window changes
+const end=$('#end');let maskY=-1,endY,W,H,at,tops,face0,res=Math.min(devicePixelRatio||1,1.5)
+const place=()=>{W=innerWidth;H=innerHeight;at=$$('.stop').map(e=>e.getBoundingClientRect().top+scrollY);at.push(at.at(-1)+H*.95);endY=end.getBoundingClientRect().top+scrollY;const r=$('#face').getBoundingClientRect();face0={zo:r.width/(2.35*3.1/5.2*H/2),ox:(r.left+r.width/2)/W*2-1,oy:1-(r.top+r.height/2)/H*2};tops=parts.map(e=>e.getBoundingClientRect().top+scrollY);FACE.place();end.style.setProperty('--h',H+'px');maskY=-1;size()}
+const size=()=>{cv.width=Math.round(W*res);cv.height=Math.round(H*res);gl?.viewport(0,0,cv.width,cv.height)}
+document.fonts.ready.then(place);place();new ResizeObserver(()=>{if(innerWidth!==W||innerHeight!==H||Math.abs(end.getBoundingClientRect().top+scrollY-endY)>1)place()}).observe(document.body);addEventListener('resize',place)
+
+// ---- where the scroll wants to go: a flat step at every stop, a quick change between two; at rest always exactly one stop
+let moved=-1e9,seen=-1;const want=now=>{const s=scrollY;if(s!==seen){seen=s;moved=now}let j=0;while(j<END&&at[j+1]<=s)j++;if(j>=END)return END;const f=(s-at[j])/(at[j+1]-at[j]),g=sm(.28,.72,f);return now-moved>170?j+Math.round(g):j+g}
+let v=null,vel=0,jump=null
+const travel=(goal,dt)=>{if(v===null||calm){v=goal;vel=0;return}
+  if(jump){jump.t=Math.min(1,jump.t+dt/1.25);if(jump.t>=1){v=jump.b;vel=0;jump=null}return}
+  const near=Math.round(v);if(Math.abs(goal-v)>1.7&&Math.abs(v-near)<.12){jump={a:near,b:Math.round(goal),t:0};return}
+  const w=2/.40,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=v-goal,q=(vel+w*c)*dt;vel=(vel-w*q)*e;v=goal+(c+q)*e;if(Math.abs(v-goal)<.0004&&Math.abs(vel)<.002){v=goal;vel=0}}
+
+const yaw={portrait:0,radiasight:.7-Math.PI,minisight:-.8,gammadron:.3,heatseeker:-.25,radixml:.25,gammavision:-.34,website:.3,terrorsim:-.12,ground:0},pitch={portrait:0,minisight:.34,heatseeker:.44,gammadron:.33,radiasight:.3,gammavision:.2,terrorsim:.98,ground:.16},fine={portrait:.62,radiasight:1.7,minisight:.7,heatseeker:.72,gammadron:.72,radixml:.8,gammavision:.78,terrorsim:.62,ground:.8}
+let dockN=-9,dockQ=-9,mx=0,my=0,px=9,py=9,sx=0,sy=0,last=performance.now(),slow=0;const t0=last,shown=cards.map(()=>-1);let act=-9,mode='',own=-9,lit=light.matches?1:0
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;px=mx;py=-my},{passive:true})
+const setCard=(j,g)=>{const o=1-sm(.12,.36,Math.abs(g)),key=o<.01?0:Math.round(g*2000)+9000;if(shown[j]===key)return;const was=shown[j];shown[j]=key
+  for(const e of cards[j]){if(!key){e.style.visibility='hidden'}else{if(was<=0)e.style.visibility='visible';e.style.opacity=o.toFixed(3);e.style.transform=`translate3d(0,${(-g*H*.16).toFixed(1)}px,0)`}}
+  if(!calm)for(const d of vids[j]){if(key&&was<=0)d.play().catch(()=>{});else if(!key&&was>0)d.pause()}}
+const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);
+  // a slow graphics card gets fewer pixels, never fewer frames
+  slow=slow*.96+(now-last>24?1:0)*.04;if(slow>.45&&res>.76&&now-t0>4000){res=Math.max(.75,res*.75);slow=0;size()}last=now
+  const t=(now-t0)/1000,goal=want(now);travel(goal,dt)
+  // from a to b, m of the way
+  let a,b,m;if(jump){const q=sm(0,1,jump.t);[a,b,m]=jump.a<jump.b?[jump.a,jump.b,q]:[jump.b,jump.a,1-q]}else{a=Math.min(END-1,Math.max(0,Math.floor(v)));b=a+1;m=v-a}
+  for(let j=0;j<cards.length;j++)setCard(j,j===a?m:j===b?m-1:9)
+  const n=Math.round(goal),md=goal<.5?'home':goal>END-.5?'ended':'';if(n!==act){act=n;marks.forEach((e,j)=>Math.min(j+1,OLD)===n?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));for(const q of[n,n+1,n+2])for(const d of vids[q]||[])if(d.preload!=='auto')d.preload='auto'}if(md!==mode){mode=md;document.body.className=md}
+  if(scrollY>endY-H&&scrollY!==maskY){maskY=scrollY;end.style.setProperty('--y',maskY-endY+'px')}
+  let q=md==='home'?0:-1;if(md==='ended'){q=1;tops.forEach((y,i)=>{if(scrollY>y-H*.45)q=i+1});if(scrollY+H>document.documentElement.scrollHeight-4)q=3}if(q!==own){own=q;mine.forEach((e,j)=>j===q?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'))}
+  if(n!==dockN||q!==dockQ){const e=q>=0?mine[q]:marks[n-1],d=$('#idx');if(e&&d.scrollWidth>d.clientWidth)d.scrollTo({left:e.offsetLeft-W/2+e.offsetWidth/2,behavior:'smooth'})}dockN=n;dockQ=q
+  lit+=((light.matches?1:0)-lit)*Math.min(1,dt*9)
+  const fly=sm(.03,.97,m);FACE.leave(a===0?fly:1)
+  if(!gl)return
+  // a cloud that is still on its way: ask for it first, show nothing in its place, and let it gather once it is there
+  const need=order[n];if(!buf[need]&&asked!==need)w.postMessage({next:asked=need})
+  const ra=buf[order[a]]?buf[order[a]].s=Math.min(1,buf[order[a]].s+dt/1.2):0,rb=buf[order[b]]?order[b]===order[a]?ra:buf[order[b]].s=Math.min(1,buf[order[b]].s+dt/1.2):0
+  const A0=buf[order[a]]?order[a]:order[b],B0=buf[order[b]]?order[b]:order[a];if(!buf[A0]||!buf[B0]){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
+  const there=mixn(ra,rb,fly);bind(buf[A0],'a','na','ea');bind(buf[B0],'b','nb','eb');sx+=(mx-sx)*Math.min(1,dt*4);sy+=(my-sy)*Math.min(1,dt*4)
+  const small=W<900,ox=j=>j===0?face0.ox:small||j>=OLD?0:(j-1)%2?-.54:.54,oy=j=>j===0?face0.oy:j>=OLD?-.62:small?.5:0,zo=j=>j===0?face0.zo:j>=OLD?1.5:small?Math.min(.62,W/H*1.05)*.94:Math.min(.98,W/H*.62)
+  const gone=j=>j===OLD?1:j===END?.68:0,sway=calm?0:Math.sin(t*.32)*.3,yw=j=>j===0?0:order[j]==='ground'?t*.03:(yaw[order[j]]||0)+sway,turn=a===0?fly:1
+  gl.uniform1f(u.text,a===0?1:0);gl.uniform1f(u.dim,1-(1-mixn(gone(a),gone(b),fly))*sm(0,.55,there));gl.uniform1f(u.born,1-there);gl.uniform1f(u.m,fly);gl.uniform1f(u.t,calm?3:t);gl.uniform1f(u.asp,W/H);gl.uniform1f(u.N,N);gl.uniform1f(u.wild,calm?0:1)
+  gl.uniform2f(u.rot,mixn(yw(a),yw(b),fly)+sx*.45*turn,mixn(pitch[order[a]]??.12,pitch[order[b]]??.12,fly)+sy*.22*turn);gl.uniform2f(u.off,mixn(ox(a),ox(b),fly),mixn(oy(a),oy(b),fly));gl.uniform2f(u.ptr,px,py);gl.uniform1f(u.zoom,mixn(zo(a),zo(b),fly));gl.uniform1f(u.light,lit)
+  gl.uniform1f(u.size,cv.height/900*(small?3.6:2.75)*mixn(fine[A0]||1,fine[B0]||1,fly));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(a>0||fly>0)gl.drawArrays(gl.POINTS,0,Math.min(buf[A0].c,buf[B0].c))}
+requestAnimationFrame(frame)
+// inside the last part the links glide, everywhere else the points make the way
+$$('#idx a,.hint').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));e.preventDefault();t.scrollIntoView({behavior:mode==='ended'&&parts.includes(t)&&!calm?'smooth':'instant'})}))
