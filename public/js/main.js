@@ -1,11 +1,13 @@
 // The page: scrolling only says where to go, a spring takes the picture there. That keeps every movement even, however coarse the wheel is.
 // one stop each, the two oldest projects share the last one and have no points
-const solo=P.slice(0,-2),OLD=solo.length+1,END=OLD+1,stops=[...solo,P.at(-2)].map(p=>$('#'+p.id)),cards=[[$('.intro')],...stops.map(e=>$$('.card',e))],vids=[[],...stops.map(e=>$$('video',e))],marks=$$('#idx .pr a'),mine=$$('#idx .me a'),parts=['work','skills','education'].map(i=>$('#'+i))
+const solo=P.slice(0,-2),OLD=solo.length+1,END=OLD+1,stops=[...solo,P.at(-2)].map(p=>$('#'+p.id)),cards=[[$('.intro')],...stops.map(e=>$$('.card',e))],vids=[[],...stops.map(e=>$$('video',e))],pics=[[],...stops.map(e=>$$('[data-clip]',e))],marks=$$('#idx .pr a'),mine=$$('#idx .me a'),parts=['work','skills','education'].map(i=>$('#'+i))
 const order=['portrait',...solo.map(p=>p.id),'ground','ground']
-const cv=$('#gl'),gl=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'}),phone=innerWidth<900,N=phone?34000:84000
+const cv=$('#gl'),gl=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:innerWidth<900?'default':'high-performance'}),phone=innerWidth<900,thrifty=!!navigator.connection?.saveData,N=phone?34000:84000
 const VS=`#version 300 es
 precision highp float;in vec3 a,b;in vec4 na,nb;in float ea,eb;uniform float m,t,asp,size,N,wild;uniform vec2 rot,off,ptr;uniform float zoom,light,dim,text,born;out vec3 col;out float al;
 vec3 ramp(float x){return clamp(vec3(smoothstep(.45,.72,x)-.12*smoothstep(.9,1.,x),smoothstep(.02,.4,x)-smoothstep(.72,1.,x)*.85,1.-smoothstep(.3,.55,x)),0.,1.);}
+// the same scale for white paper: clear colours that are never darkened, dark dots on white look like dirt
+vec3 day(float x){vec3 c=mix(vec3(.20,.36,.96),vec3(.05,.66,.86),smoothstep(0.,.3,x));c=mix(c,vec3(.16,.75,.47),smoothstep(.25,.5,x));c=mix(c,vec3(1.,.70,.10),smoothstep(.48,.72,x));return mix(c,vec3(.95,.22,.24),smoothstep(.72,.97,x));}
 vec3 h3(float n){return fract(sin(n*vec3(12.9898,78.233,37.719))*43758.5453);}
 void main(){float id=float(gl_VertexID),q=id/N;vec3 r=h3(id+1.);float k=clamp(m*1.75-q*.6-r.x*.15,0.,1.);k=k*k*(3.-2.*k);float fly=max(sin(k*3.14159),smoothstep(0.,1.,clamp(born*1.6-q*.5-r.y*.1,0.,1.)));
  vec3 p=mix(a,b,k),n=mix(na.xyz,nb.xyz,k);float e=k<.5?ea*255.:eb*255.;
@@ -19,9 +21,9 @@ void main(){float id=float(gl_VertexID),q=id/N;vec3 r=h3(id+1.);float k=clamp(m*
  float w=fract(t*.13)*4.6-1.6,band=exp(-pow((p.y*.8+p.x*.35-w+1.)*9.,2.));
  float show=solid>.5&&face<-.02?fly:1.;if(dim>.985)show=0.;if(text>.5&&k<.0015)show=0.;float depth=clamp((p.z+1.3)/2.6,0.,1.);lit*=mix(.55,1.,depth);
  vec3 ink=mix(vec3(.93,.95,.94),vec3(.05,.06,.075),light),bg=mix(vec3(.027,.031,.039),vec3(.953,.953,.941),light);
- vec3 base=mix(bg,ink,light>.5?clamp(1.12-lit*.62,.3,1.):clamp(lit,.1,1.));vec3 pearl=.62+.38*cos(6.283*(vec3(0.,.33,.62)+p.x*.35+p.y*.2+nn.x*.3+t*.05));float op=step(250.5,e)*(1.-step(253.,e));
- col=e>.5&&spark<.5?mix(ramp(e/250.),ink,.08)*(light>.5?.82:1.)*mix(.55,1.,lit):base;if(op>.5)col=(light>.5?pearl*.66:pearl*1.05)*mix(.5,1.1,lit);if(spark>.5)col=light>.5?vec3(.30,.12,.85):vec3(.80,.78,1.);
- col=mix(col,light>.5?pearl*.72:pearl*1.15,band*.85);col=mix(col,bg,dim);al=show;
+ float f=p.x*.35+p.y*.2+nn.x*.3+t*.05;vec3 base=light>.5?mix(vec3(.20,.25,.38),vec3(.67,.73,.84),clamp(lit,0.,1.)):mix(bg,ink,clamp(lit,.1,1.));vec3 pearl=light>.5?vec3(.62,.46,.84)+vec3(.34,.16,.14)*cos(6.283*(vec3(0.,.45,.2)+f)):.62+.38*cos(6.283*(vec3(0.,.33,.62)+f));float op=step(250.5,e)*(1.-step(253.,e));
+ col=e>.5&&spark<.5?(light>.5?day(e/250.)*mix(.86,1.03,lit):mix(ramp(e/250.),ink,.08)*mix(.55,1.,lit)):base;if(op>.5)col=light>.5?pearl*mix(.78,1.05,lit):pearl*1.05*mix(.5,1.1,lit);if(spark>.5)col=light>.5?vec3(.30,.12,.85):vec3(.80,.78,1.);
+ col=mix(col,light>.5?pearl:pearl*1.15,band*(light>.5?.7:.85));col=mix(col,bg,dim);al=show;
  gl_Position=vec4(c*z,(z-2.)/8.*z,z);gl_PointSize=show<.05?0.:size*zoom*(1.+band*.7-spark*.35+fly*.5)*(.8+.4*r.y)*5.2/z;if(show<.05)gl_Position=vec4(9.,9.,9.,1.);}`
 const FS=`#version 300 es
 precision mediump float;in vec3 col;in float al;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;if(dot(p,p)>1.)discard;o=vec4(col,1.);}`
@@ -35,7 +37,7 @@ if(gl){
   u=Object.fromEntries('m t asp size N wild rot off ptr zoom light dim text born'.split(' ').map(n=>[n,gl.getUniformLocation(pr,n)]));A=Object.fromEntries(['a','b','na','nb','ea','eb'].map(n=>[n,gl.getAttribLocation(pr,n)]))
   gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)
   w=new Worker('/js/worker.js');w.onmessage=({data:{k,pos,nor}})=>{const p=gl.createBuffer(),n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.STATIC_DRAW);buf[k]={p,n,c:pos.length/3,s:k===order[act]&&act>0?0:1}}
-  w.postMessage({N,order:[...new Set(order)]})
+  w.postMessage({N,order:[...new Set(phone||thrifty?order.slice(0,3):order)]})
 }
 const bind=(s,p,n,e)=>{gl.bindBuffer(gl.ARRAY_BUFFER,s.p);gl.enableVertexAttribArray(A[p]);gl.vertexAttribPointer(A[p],3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,s.n);gl.enableVertexAttribArray(A[n]);gl.vertexAttribPointer(A[n],3,gl.BYTE,true,4,0);gl.enableVertexAttribArray(A[e]);gl.vertexAttribPointer(A[e],1,gl.UNSIGNED_BYTE,true,4,3)}
 
@@ -54,11 +56,15 @@ const travel=(goal,dt)=>{if(v===null||calm){v=goal;vel=0;return}
   const w=2/.40,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=v-goal,q=(vel+w*c)*dt;vel=(vel-w*q)*e;v=goal+(c+q)*e;if(Math.abs(v-goal)<.0004&&Math.abs(vel)<.002){v=goal;vel=0}}
 
 const yaw={portrait:0,radiasight:.7-Math.PI,minisight:-.8,gammadron:.3,heatseeker:-.25,radixml:.25,gammavision:-.34,website:.3,terrorsim:-.12,ground:0},pitch={portrait:0,minisight:.34,heatseeker:.44,gammadron:.33,radiasight:.3,gammavision:.2,terrorsim:.98,ground:.16},fine={portrait:.62,radiasight:1.7,minisight:.7,heatseeker:.72,gammadron:.72,radixml:.8,gammavision:.78,terrorsim:.62,ground:.8}
-let dockN=-9,dockQ=-9,mx=0,my=0,px=9,py=9,sx=0,sy=0,last=performance.now(),slow=0;const t0=last,shown=cards.map(()=>-1);let act=-9,mode='',own=-9,lit=light.matches?1:0
+let blank=false,dockN=-9,dockQ=-9,mx=0,my=0,px=9,py=9,sx=0,sy=0,last=performance.now(),slow=0;const t0=last,shown=cards.map(()=>-1);let act=-9,mode='',own=-9,lit=light.matches?1:0
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;px=mx;py=-my},{passive:true})
+// pictures come when a stop is two away, a clip when it is next (or, to save data, only when it is there); phones get the small one
+let ready=false;const pic=j=>{for(const e of pics[j]||[])if(!e.dataset.on){e.dataset.on=1;e[e.tagName==='IMG'?'src':'poster']=`/projects/${e.dataset.clip}.webp`}},film=j=>{pic(j);for(const d of vids[j]||[])if(!d.src){d.preload='auto';d.src=`/projects/${d.dataset.clip}${phone||thrifty?'.s':''}.mp4`}}
+const near=n=>{if(n>0)film(n);if(!ready)return;for(const j of[n+1,n+2,n-1])pic(j);if(!thrifty)film(n+1)}
+const settle=()=>setTimeout(()=>{ready=true;near(Math.max(0,act))},300);document.readyState==='complete'?settle():addEventListener('load',settle)
 const setCard=(j,g)=>{const o=1-sm(.12,.36,Math.abs(g)),key=o<.01?0:Math.round(g*2000)+9000;if(shown[j]===key)return;const was=shown[j];shown[j]=key
   for(const e of cards[j]){if(!key){e.style.visibility='hidden'}else{if(was<=0)e.style.visibility='visible';e.style.opacity=o.toFixed(3);e.style.transform=`translate3d(0,${(-g*H*.16).toFixed(1)}px,0)`}}
-  if(!calm)for(const d of vids[j]){if(key&&was<=0)d.play().catch(()=>{});else if(!key&&was>0)d.pause()}}
+  if(key&&was<=0)film(j);if(!calm)for(const d of vids[j]){if(key&&was<=0)d.play().catch(()=>{});else if(!key&&was>0)d.pause()}}
 const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);
   // a slow graphics card gets fewer pixels, never fewer frames
   slow=slow*.96+(now-last>24?1:0)*.04;if(slow>.45&&res>.76&&now-t0>4000){res=Math.max(.75,res*.75);slow=0;size()}last=now
@@ -66,15 +72,17 @@ const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/
   // from a to b, m of the way
   let a,b,m;if(jump){const q=sm(0,1,jump.t);[a,b,m]=jump.a<jump.b?[jump.a,jump.b,q]:[jump.b,jump.a,1-q]}else{a=Math.min(END-1,Math.max(0,Math.floor(v)));b=a+1;m=v-a}
   for(let j=0;j<cards.length;j++)setCard(j,j===a?m:j===b?m-1:9)
-  const n=Math.round(goal),md=goal<.5?'home':goal>END-.5?'ended':'';if(n!==act){act=n;marks.forEach((e,j)=>Math.min(j+1,OLD)===n?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));for(const q of[n,n+1,n+2])for(const d of vids[q]||[])if(d.preload!=='auto')d.preload='auto'}if(md!==mode){mode=md;document.body.className=md}
+  const n=Math.round(goal),md=goal<.5?'home':goal>END-.5?'ended':'';if(n!==act){act=n;marks.forEach((e,j)=>Math.min(j+1,OLD)===n?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));near(n);w?.postMessage({next:[n,n+1,n+2,n-1].map(j=>order[j]).filter(Boolean)})}if(md!==mode){mode=md;document.body.className=md}
   if(scrollY>endY-H&&scrollY!==maskY){maskY=scrollY;end.style.setProperty('--y',maskY-endY+'px')}
   let q=md==='home'?0:-1;if(md==='ended'){q=1;tops.forEach((y,i)=>{if(scrollY>y-H*.45)q=i+1});if(scrollY+H>document.documentElement.scrollHeight-4)q=3}if(q!==own){own=q;mine.forEach((e,j)=>j===q?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'))}
   if(n!==dockN||q!==dockQ){const e=q>=0?mine[q]:marks[n-1],d=$('#idx');if(e&&d.scrollWidth>d.clientWidth)d.scrollTo({left:e.offsetLeft-W/2+e.offsetWidth/2,behavior:'smooth'})}dockN=n;dockQ=q
   lit+=((light.matches?1:0)-lit)*Math.min(1,dt*9)
   const fly=sm(.03,.97,m);FACE.leave(a===0?fly:1)
   if(!gl)return
+  // the portrait at rest is text alone: the canvas stays empty and costs nothing
+  if(a===0&&fly===0){if(!blank){blank=true;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}return}blank=false
   // a cloud that is still on its way: ask for it first, show nothing in its place, and let it gather once it is there
-  const need=order[n];if(!buf[need]&&asked!==need)w.postMessage({next:asked=need})
+  const need=order[n];if(!buf[need]&&asked!==need)w.postMessage({next:[asked=need]})
   const ra=buf[order[a]]?buf[order[a]].s=Math.min(1,buf[order[a]].s+dt/1.2):0,rb=buf[order[b]]?order[b]===order[a]?ra:buf[order[b]].s=Math.min(1,buf[order[b]].s+dt/1.2):0
   const A0=buf[order[a]]?order[a]:order[b],B0=buf[order[b]]?order[b]:order[a];if(!buf[A0]||!buf[B0]){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
   const there=mixn(ra,rb,fly);bind(buf[A0],'a','na','ea');bind(buf[B0],'b','nb','eb');sx+=(mx-sx)*Math.min(1,dt*4);sy+=(my-sy)*Math.min(1,dt*4)
@@ -86,3 +94,20 @@ const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/
 requestAnimationFrame(frame)
 // inside the last part the links glide, everywhere else the points make the way
 $$('#idx a,.hint').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));e.preventDefault();t.scrollIntoView({behavior:mode==='ended'&&parts.includes(t)&&!calm?'smooth':'instant'})}))
+
+// ---- fingers: one swipe is one stop, however hard it is. The page follows the finger, but never past the neighbour, and there is no momentum to carry it on
+// the last part is long and scrolls as usual; its own momentum ends at its top, from there the next swipe leads back to the projects
+{const root=document.documentElement,foot=()=>Math.max(at[OLD]+H*.72,tops[0]-120),spot=j=>j>=END?foot():at[j],go=y=>scrollTo({top:y,behavior:'instant'});let s=null,low=false,free=0
+  const unlock=()=>{clearTimeout(free);root.style.overflow=''}
+  addEventListener('touchstart',e=>{unlock();const y=scrollY,t=e.touches[0];if(e.touches.length>1||e.target.closest?.('#idx')||visualViewport?.scale>1.01){if(s?.on)go(spot(s.j));s=null;low=false;return}
+    low=y>=foot()-2;let j=END;if(!low){j=0;for(let i=1;i<=END;i++)if(Math.abs(spot(i)-y)<Math.abs(spot(j)-y))j=i}
+    s={j,x:t.clientX,y:t.clientY,on:false,top:y<=foot()+2,d:0,v:0,t:e.timeStamp}},{passive:true})
+  addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],d=s.y-t.clientY
+    if(!s.on){if(!d&&t.clientX===s.x)return
+      // left to the browser: reading the last part, and pulling the page down at the very top
+      if(s.j===END&&(d>=0||!s.top)||s.j===0&&d<0||!e.cancelable){s=null;return}s.on=true;low=false}
+    if(e.cancelable)e.preventDefault();const dt=e.timeStamp-s.t;if(dt>0){s.v=s.v*.4+(d-s.d)/dt*.6;s.t=e.timeStamp;s.d=d}
+    go(Math.max(spot(Math.max(0,s.j-1)),Math.min(spot(Math.min(END,s.j+1)),spot(s.j)+d)))},{passive:false})
+  const lift=e=>{if(!s?.on){s=null;return}const v=e.timeStamp-s.t>90?0:s.v,side=Math.sign(s.d),back=v*side<-.25,far=Math.abs(s.d)>H*.16||Math.abs(s.d)>18&&v*side>.2;go(spot(e.type==='touchend'&&far&&!back?Math.max(0,Math.min(END,s.j+side)):s.j));s=null}
+  addEventListener('touchend',lift);addEventListener('touchcancel',lift);addEventListener('click',()=>{low=false},true)
+  addEventListener('scroll',()=>{if(low&&scrollY<foot()-2){root.style.overflow='hidden';go(foot());clearTimeout(free);free=setTimeout(unlock,150)}},{passive:true})}

@@ -111,10 +111,16 @@
   ],
   "awards": [
     {
-      "title": "",
-      "date": "",
+      "title": "Open Gateway",
+      "date": "2026",
+      "awarder": "Nokia",
+      "summary": "2nd place at Mobile World Congress."
+    },
+    {
+      "title": "Bachillerato thesis",
+      "date": "2023",
       "awarder": "",
-      "summary": ""
+      "summary": "Recognition for my final thesis (TFG)."
     }
   ],
   "certificates": [],
@@ -272,7 +278,7 @@
             {
       "name": "RadiXML",
       "startDate": "2025-10-01",
-      "endDate": "",
+      "endDate": "2026",
       "description": "XML node-based editing application to generate models for each use case.",
       "highlights": ["Vite", "Go", "Python"],
       "thumbnail": "/projects/radixml.mp4",
@@ -284,7 +290,7 @@
     {
       "name": "GammaVision",
       "startDate": "2025-03-15",
-      "endDate": "",
+      "endDate": "2026",
       "description": "VR application for visualizing radiation data in an immersive environment.",
       "highlights": ["C#", "MetaXR", "Unity"],
       "thumbnail": "/projects/gammavision.mp4",
